@@ -9,7 +9,7 @@ PicTrim は、オープンソースで無料の高性能な画像バッチ処理
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/nsh-logo-solid-white.svg">
-    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="center">
+    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="absmiddle">
   </picture>
   UI は <a href="https://nsh.dev/">NSH</a> で構築しています。
 </p>

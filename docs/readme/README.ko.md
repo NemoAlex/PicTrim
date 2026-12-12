@@ -9,7 +9,7 @@ PicTrim은 무료 오픈 소스 고성능 이미지 일괄 처리 도구로, 이
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/nsh-logo-solid-white.svg">
-    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="center">
+    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="absmiddle">
   </picture>
   UI는 <a href="https://nsh.dev/">NSH</a>로 구축했습니다.
 </p>

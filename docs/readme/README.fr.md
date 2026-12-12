@@ -9,7 +9,7 @@ PicTrim est un outil libre, gratuit et performant de traitement d’images par l
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/nsh-logo-solid-white.svg">
-    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="center">
+    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="absmiddle">
   </picture>
   L’interface utilisateur est développée avec <a href="https://nsh.dev/">NSH</a>.
 </p>
