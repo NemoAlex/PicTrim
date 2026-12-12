@@ -46,21 +46,17 @@ PicTrim は、オープンソースで無料の高性能な画像バッチ処理
 
 ## 開発
 
+[NSH CLI](https://nsh.dev)（`v0.9.0`）をインストールし、開発モードで起動します:
+
 ```bash
-npm install
-npm run dev
+nsh run
 ```
 
-フロントエンドのビルド確認:
+チェックとテスト:
 
 ```bash
-npm run build
-```
-
-Rust 側の確認:
-
-```bash
-cd src-tauri
+nsh check
+nsh test
 cargo check
 ```
 
@@ -83,12 +79,21 @@ $env:Path = "$env:VIPS_DIR\bin;$env:Path"
 
 ## ビルド
 
+macOS:
+
 ```bash
-npm install
-npm run tauri:build
+nsh package --target macos
+node scripts/post-build.mjs
 ```
 
-ビルド完了後、`release/PicTrim/` にローカル用のポータブル版が生成されます。GitHub Releases では、Apple Silicon／Intel 向けの署名・公証済み macOS DMG と Windows x64 インストーラーのみを公開します。
+Windows:
+
+```powershell
+nsh package --target windows
+node scripts/post-build.mjs
+```
+
+ビルド完了後、`release/PicTrim/` に自己完結型のローカル用ポータブル版が生成されます。GitHub Releases では、Apple Silicon／Intel 向けの署名・公証済み macOS DMG と Windows x64 ポータブル ZIP のみを公開します。
 
 ## リリースノート
 

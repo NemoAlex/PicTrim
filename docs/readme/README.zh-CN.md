@@ -46,21 +46,17 @@ PicTrim 是一个开源免费的高性能图片批处理工具，支持批量缩
 
 ## 开发
 
+安装 [NSH CLI](https://nsh.dev)（`v0.9.0`）后，即可在开发模式下运行：
+
 ```bash
-npm install
-npm run dev
+nsh run
 ```
 
-检查前端构建：
+检查与测试：
 
 ```bash
-npm run build
-```
-
-检查 Rust 部分：
-
-```bash
-cd src-tauri
+nsh check
+nsh test
 cargo check
 ```
 
@@ -83,12 +79,21 @@ $env:Path = "$env:VIPS_DIR\bin;$env:Path"
 
 ## 构建
 
+macOS：
+
 ```bash
-npm install
-npm run tauri:build
+nsh package --target macos
+node scripts/post-build.mjs
 ```
 
-构建完成后，`release/PicTrim/` 目录包含本地便携版产物。GitHub Releases 只发布适用于 Apple Silicon 和 Intel 的已签名、公证 macOS DMG，以及 Windows x64 安装程序。
+Windows：
+
+```powershell
+nsh package --target windows
+node scripts/post-build.mjs
+```
+
+构建完成后，`release/PicTrim/` 目录包含自包含的本地便携版产物。GitHub Releases 只发布适用于 Apple Silicon 和 Intel 的已签名、公证 macOS DMG，以及 Windows x64 便携版 ZIP 压缩包。
 
 ## 发布说明
 

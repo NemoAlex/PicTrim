@@ -46,21 +46,17 @@ Aktuelle Release-Builds richten sich an macOS und Windows x64. Linux-Pakete werd
 
 ## Entwicklung
 
+Installieren Sie die [NSH CLI](https://nsh.dev) (`v0.9.0`) und starten Sie den Entwicklungsmodus:
+
 ```bash
-npm install
-npm run dev
+nsh run
 ```
 
-Frontend-Build prüfen:
+Prüfung und Tests:
 
 ```bash
-npm run build
-```
-
-Rust-Teil prüfen:
-
-```bash
-cd src-tauri
+nsh check
+nsh test
 cargo check
 ```
 
@@ -83,12 +79,21 @@ Sie können auch die [offizielle libvips-Installationsanleitung](https://www.lib
 
 ## Build
 
+macOS:
+
 ```bash
-npm install
-npm run tauri:build
+nsh package --target macos
+node scripts/post-build.mjs
 ```
 
-Nach Abschluss des Builds enthält `release/PicTrim/` die lokale portable Version. GitHub Releases veröffentlichen ausschließlich signierte und von Apple notarisierte macOS-DMGs für Apple Silicon und Intel sowie den Windows-x64-Installer.
+Windows:
+
+```powershell
+nsh package --target windows
+node scripts/post-build.mjs
+```
+
+Nach Abschluss des Builds enthält `release/PicTrim/` die eigenständige lokale portable Version. GitHub Releases veröffentlichen ausschließlich signierte und von Apple notarisierte macOS-DMGs für Apple Silicon und Intel sowie das portable Windows-x64-ZIP.
 
 ## Release-Hinweise
 
