@@ -121,7 +121,7 @@ jobs:
           init-shell: none
           create-args: >-
             --override-channels -c conda-forge
-            libvips=8.19.0 pkg-config zlib expat libxml2-devel
+            libvips=8.19.0 pkg-config zlib expat libxml2-devel libintl-devel
 
       - name: Configure Intel library paths
         if: matrix.name == 'macos-x64'
@@ -140,7 +140,15 @@ jobs:
         shell: bash
         run: |
           "${PKG_CONFIG:-pkg-config}" --modversion vips libarchive
-          "${PKG_CONFIG:-pkg-config}" --libs --cflags vips
+          pc="${PKG_CONFIG:-pkg-config}"
+          flags=$("$pc" --libs --cflags vips)
+          read -ra vips_flags <<< "$flags"
+          libdir=$("$pc" --variable=libdir vips)
+          clang -x c - -o "$RUNNER_TEMP/vips-check" -Wl,-rpath,"$libdir" "${vips_flags[@]}" <<'EOF'
+          extern int vips_init(const char *argv0);
+          int main(void) { return vips_init("pictrim-check"); }
+          EOF
+          "$RUNNER_TEMP/vips-check"
 
       - name: Install Windows dependencies
         if: runner.os == 'Windows'
