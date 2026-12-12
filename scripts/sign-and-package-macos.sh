@@ -24,7 +24,7 @@ fi
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 release_dir="$root/release"
 app_path="$release_dir/PicTrim/PicTrim.app"
-version="$(node -p "require('$root/package.json').version")"
+version="$(node -p "require('$root/nsh.json').version")"
 case "$(uname -m)" in
   arm64) arch="arm64" ;;
   x86_64) arch="x64" ;;
@@ -33,7 +33,7 @@ esac
 
 if [[ ! -d "$app_path" ]]; then
   echo "Error: application bundle not found: $app_path" >&2
-  echo 'Run "npm run tauri:build" before this script.' >&2
+  echo 'Run "nsh package --target macos && node scripts/post-build.mjs" before this script.' >&2
   exit 1
 fi
 

@@ -1,25 +1,25 @@
 # 发布指南
 
-PicTrim 的 GitHub Release 只提供三个面向用户的安装包：
+PicTrim 的 GitHub Release 只提供三个面向用户的发布包：
 
 - `PicTrim-<version>-macOS-arm64.dmg`
 - `PicTrim-<version>-macOS-x64.dmg`
-- `PicTrim-<version>-Windows-x64-Setup.exe`
+- `PicTrim-<version>-Windows-x64.zip`
 
-macOS DMG 使用 Developer ID 证书签名并通过 Apple 公证。Windows 安装程序目前尚未签名。
+macOS DMG 使用 Developer ID 证书签名并通过 Apple 公证。Windows 便携压缩包目前尚未签名。
 
 ## 发布
 
-发布前保持 `package.json` 和 `src-tauri/tauri.conf.json` 中的版本号一致，然后推送对应的 `v<version>` 标签。Release 工作流会：
+发布前保持 `nsh.json` 和 `Cargo.toml` 中的版本号一致，然后推送对应的 `v<version>` 标签。Release 工作流会：
 
 1. 在 Apple Silicon、Intel Mac 和 Windows x64 runner 上分别构建。
-2. 执行前端检查、Rust 测试和 PDF 固定样本 smoke test。
+2. 执行 `nsh check`、`cargo test --lib`（含 PDF 固定样本 smoke test）和 `nsh test`。
 3. 检查最终程序不存在动态 QPDF 依赖；macOS 继续验证完整 Mach-O 动态库闭包。
 4. 签名并公证两个 macOS App 与 DMG。
-5. 只上传两个 DMG 和一个 Windows 安装程序。
+5. 只上传两个 macOS DMG 和一个 Windows 便携版 ZIP。
 6. 使用 GitHub 自动生成的 Release Notes。
 
-也可以在 Actions 页面手动运行 Release 工作流并填写版本号。重新发布已有版本时，工作流会替换三个安装包，并删除该 Release 中不再生成的旧附件。
+也可以在 Actions 页面手动运行 Release 工作流并填写版本号。重新发布已有版本时，工作流会替换三个发布包，并删除该 Release 中不再生成的旧附件。
 
 ## macOS 签名配置
 
@@ -41,12 +41,21 @@ macOS DMG 使用 Developer ID 证书签名并通过 Apple 公证。Windows 安�
 
 ## 本地构建
 
+macOS：
+
 ```bash
-npm install
-npm run tauri:build
+nsh package --target macos
+node scripts/post-build.mjs
 ```
 
-本地构建仍会在 `release/PicTrim/` 生成便携目录，但 GitHub Release 不会上传 portable ZIP 或 `SHA256SUMS.txt`。
+Windows：
+
+```powershell
+nsh package --target windows
+node scripts/post-build.mjs
+```
+
+本地构建仍会在 `release/PicTrim/` 生成便携目录（Windows 同时生成 `release/PicTrim-<version>-Windows-<arch>.zip`），但 GitHub Release 不会上传 macOS portable ZIP 或 `SHA256SUMS.txt`。
 
 ## PDF 发布门槛
 

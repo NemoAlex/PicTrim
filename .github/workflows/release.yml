@@ -29,7 +29,7 @@ jobs:
         include:
           - name: windows-x64
             os: windows-latest
-            artifact: release/*.exe
+            artifact: release/*.zip
           - name: macos-arm64
             os: macos-15
             artifact: release/*.dmg
@@ -45,7 +45,6 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
 
       - name: Verify release version
         shell: bash
@@ -53,16 +52,45 @@ jobs:
           version="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
           export RELEASE_VERSION="${version}"
           echo "RELEASE_VERSION=${version}" >> "${GITHUB_ENV}"
-          node -e 'const pkg=require("./package.json"); if (pkg.version !== process.env.RELEASE_VERSION) { throw new Error(`package.json version ${pkg.version} does not match ${process.env.RELEASE_VERSION}`) }'
-          node -e 'const cfg=require("./src-tauri/tauri.conf.json"); if (cfg.version !== process.env.RELEASE_VERSION) { throw new Error(`tauri.conf.json version ${cfg.version} does not match ${process.env.RELEASE_VERSION}`) }'
+          node -e '
+            const fs = require("fs");
+            const expected = process.env.RELEASE_VERSION;
+            const nsh = JSON.parse(fs.readFileSync("./nsh.json", "utf8"));
+            if (nsh.version !== expected) {
+              throw new Error(`nsh.json version ${nsh.version} does not match ${expected}`);
+            }
+            const cargo = fs.readFileSync("./Cargo.toml", "utf8");
+            const pkgSection = cargo.match(/\[package\][\s\S]*?(?=\n\[|$)/)?.[0] || "";
+            const cargoVersion = pkgSection.match(/^\s*version\s*=\s*"([^"]+)"/m)?.[1];
+            if (cargoVersion !== expected) {
+              throw new Error(`Cargo.toml version ${cargoVersion} does not match ${expected}`);
+            }
+          '
         env:
           INPUT_VERSION: ${{ github.event.inputs.version }}
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.0
 
-      - name: Install frontend dependencies
-        run: npm ci
+      - name: Install NSH (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          NSH_VERSION: v0.9.0
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install NSH (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          NSH_VERSION: v0.9.0
+        run: |
+          irm https://nsh.dev/install.ps1 | iex
+          echo "$env:LOCALAPPDATA\nsh\bin" >> $env:GITHUB_PATH
 
       - name: Install macOS dependencies
         if: runner.os == 'macOS'
@@ -90,17 +118,30 @@ jobs:
 
       - name: Stage Windows dependencies for tests
         if: runner.os == 'Windows'
-        run: npm run stage-vips
+        run: node scripts/stage-vips-dlls.mjs
 
-      - name: Check frontend
-        run: npm run check
+      - name: Check NSH app and Rust crate
+        run: nsh check
 
       - name: Run Rust and PDF smoke tests
-        working-directory: src-tauri
         run: cargo test --lib
 
-      - name: Build release artifacts
-        run: npm run tauri:build
+      - name: Run NSH UI tests
+        run: nsh test
+
+      - name: Build macOS release artifacts
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          nsh package --target macos
+          node scripts/post-build.mjs
+
+      - name: Build Windows release artifacts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          nsh package --target windows
+          node scripts/post-build.mjs
 
       - name: Verify macOS dependency closure and static QPDF linkage
         if: runner.os == 'macOS'

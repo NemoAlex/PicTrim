@@ -24,7 +24,7 @@ if (!['win32', 'darwin'].includes(platform)) {
 
 if (!fs.existsSync(portableDir)) {
   console.error(`Portable release directory not found: ${portableDir}`);
-  console.error('Run "npm run tauri:build" before packaging release artifacts.');
+  console.error('Run "nsh package --target <macos|windows> && node scripts/post-build.mjs" before packaging release artifacts.');
   process.exit(1);
 }
 
@@ -49,8 +49,8 @@ for (const file of artifacts) {
 console.log(`- ${checksumFile}`);
 
 function readVersion() {
-  const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  return packageJson.version;
+  const nshJson = JSON.parse(fs.readFileSync(path.join(root, 'nsh.json'), 'utf8'));
+  return nshJson.version;
 }
 
 function normalizeArch(value) {

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Post-build: assembles a portable release directory with all required shared libraries.
+// Post-build: assembles a self-contained portable release directory with all required shared libraries.
 
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { copyWindowsVipsDlls } from './libvips-windows.mjs';
 import {
@@ -13,10 +14,10 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const targetDir = path.join(root, 'src-tauri', 'target', 'release');
+const nshOutDir = path.join(root, '.nsh', 'out');
 const releaseDir = path.join(root, 'release');
-const outDir = path.join(root, 'release', 'PicTrim');
-const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+const outDir = path.join(releaseDir, 'PicTrim');
+const version = JSON.parse(fs.readFileSync(path.join(root, 'nsh.json'), 'utf8')).version;
 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
@@ -32,15 +33,64 @@ if (process.platform === 'win32') {
 
 console.log(`\nPortable build ready: ${outDir}`);
 
+// ── Helpers ──────────────────────────────────────────────────────────
+
+function findEntryRecursive(rootDir, predicate) {
+  if (!fs.existsSync(rootDir)) return null;
+  const queue = [rootDir];
+  while (queue.length > 0) {
+    const current = queue.shift();
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const fullPath = path.join(current, entry.name);
+      if (predicate(entry, fullPath)) {
+        return fullPath;
+      }
+      if (entry.isDirectory()) {
+        queue.push(fullPath);
+      }
+    }
+  }
+  return null;
+}
+
+function normalizeArch(value) {
+  if (value === 'x64') return 'x64';
+  if (value === 'arm64') return 'arm64';
+  return value;
+}
+
+function psQuote(value) {
+  return `'${value.replaceAll("'", "''")}'`;
+}
+
 // ── Windows ──────────────────────────────────────────────────────────
 
+function findWindowsOutputDir() {
+  const candidates = [
+    path.join(nshOutDir, 'PicTrim'),
+    path.join(nshOutDir, 'windows', 'PicTrim'),
+    path.join(nshOutDir, 'windows'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(path.join(candidate, 'PicTrim.exe'))) {
+      return candidate;
+    }
+  }
+  const exePath = findEntryRecursive(
+    nshOutDir,
+    (entry) => entry.isFile() && entry.name.toLowerCase() === 'pictrim.exe',
+  );
+  return exePath ? path.dirname(exePath) : null;
+}
+
 function buildWindows() {
-  const exe = path.join(targetDir, 'PicTrim.exe');
-  if (!fs.existsSync(exe)) {
-    console.error('PicTrim.exe not found. Run "npm run tauri:build" first.');
+  const srcDir = findWindowsOutputDir();
+  if (!srcDir) {
+    console.error('PicTrim.exe not found under .nsh/out. Run "nsh package --target windows" first.');
     process.exit(1);
   }
-  fs.copyFileSync(exe, path.join(outDir, 'PicTrim.exe'));
+
+  fs.cpSync(srcDir, outDir, { recursive: true });
 
   try {
     const { count, sourceDir } = copyWindowsVipsDlls(outDir);
@@ -50,59 +100,60 @@ function buildWindows() {
     process.exit(1);
   }
 
-  copyWindowsInstaller();
+  createWindowsZip();
 }
 
-function copyWindowsInstaller() {
-  const nsisDir = path.join(targetDir, 'bundle', 'nsis');
-  if (!fs.existsSync(nsisDir)) {
-    console.error(`NSIS bundle directory not found: ${nsisDir}`);
-    process.exit(1);
-  }
+function createWindowsZip() {
+  const arch = normalizeArch(os.arch());
+  const zipPath = path.join(releaseDir, `PicTrim-${version}-Windows-${arch}.zip`);
+  fs.rmSync(zipPath, { force: true });
 
-  const installers = fs.readdirSync(nsisDir)
-    .filter(file => file.toLowerCase().endsWith('.exe'))
-    .map(file => ({
-      file,
-      path: path.join(nsisDir, file),
-      mtimeMs: fs.statSync(path.join(nsisDir, file)).mtimeMs,
-    }))
-    .sort((a, b) => b.mtimeMs - a.mtimeMs);
+  const command = [
+    '$ErrorActionPreference = "Stop";',
+    `Compress-Archive -Path ${psQuote(outDir)} -DestinationPath ${psQuote(zipPath)} -Force`,
+  ].join(' ');
 
-  if (installers.length === 0) {
-    console.error(`No NSIS installer found in: ${nsisDir}`);
-    process.exit(1);
-  }
-
-  const installer = installers[0];
-  const dest = path.join(releaseDir, `PicTrim-${version}-Windows-${process.arch}-Setup.exe`);
-  fs.copyFileSync(installer.path, dest);
-  console.log(`Installer ready: ${dest}`);
+  execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command], {
+    stdio: 'inherit',
+  });
+  console.log(`Windows archive ready: ${zipPath}`);
 }
 
 // ── macOS ────────────────────────────────────────────────────────────
 
-function buildMacOS() {
-  const appSrc = path.join(targetDir, 'bundle', 'macos', 'PicTrim.app');
-  if (fs.existsSync(appSrc)) {
-    execSync(`cp -R "${appSrc}" "${outDir}/"`);
-  } else {
-    const bin = path.join(targetDir, 'PicTrim');
-    if (!fs.existsSync(bin)) {
-      console.error('Build output not found. Run "npm run tauri:build" first.');
-      process.exit(1);
+function findMacOSAppBundle() {
+  const candidates = [
+    path.join(nshOutDir, 'PicTrim.app'),
+    path.join(nshOutDir, 'macos', 'PicTrim.app'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
     }
-    fs.copyFileSync(bin, path.join(outDir, 'PicTrim'));
+  }
+  return findEntryRecursive(
+    nshOutDir,
+    (entry) => entry.isDirectory() && entry.name === 'PicTrim.app',
+  );
+}
+
+function buildMacOS() {
+  const appSrc = findMacOSAppBundle();
+  if (!appSrc) {
+    console.error('PicTrim.app not found under .nsh/out. Run "nsh package --target macos" first.');
+    process.exit(1);
   }
 
-  const isApp = fs.existsSync(path.join(outDir, 'PicTrim.app'));
-  const binary = isApp
-    ? findMacOSAppExecutable(path.join(outDir, 'PicTrim.app'))
-    : path.join(outDir, 'PicTrim');
-  const frameworksDir = isApp
-    ? path.join(outDir, 'PicTrim.app', 'Contents', 'Frameworks')
-    : outDir;
+  const appDest = path.join(outDir, 'PicTrim.app');
+  execFileSync('cp', ['-R', appSrc, appDest], { stdio: 'inherit' });
 
+  const binary = findMacOSAppExecutable(appDest);
+  const frameworksDir = path.join(appDest, 'Contents', 'Frameworks');
   const count = bundleMacOSDylibs(binary, frameworksDir);
   console.log(`Copied, relinked, and verified ${count} external dylibs`);
+
+  execFileSync('codesign', ['--force', '--deep', '--sign', '-', appDest], {
+    stdio: 'inherit',
+  });
+  console.log(`Ad-hoc re-signed local bundle: ${appDest}`);
 }
