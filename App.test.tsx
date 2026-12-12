@@ -343,6 +343,20 @@ test("landscape previews share the right column above the footer", async () => {
   expect(afterDrag.layouts).toBe(beforeDrag.layouts);
   expect(afterDrag.ops - beforeDrag.ops <= 2).toBe(true);
   await app.drag("preview-after", { x: -90, y: -50 });
+  await app.press("View >> nth=0");
+  await app.waitFor("preview-modal");
+  await app.press("Zoom in >> nth=0");
+  expect(app.texts()).toContain("150%");
+  await app.press("Close preview");
+  await app.wait(300);
+  expect(app.texts()).toContain("150%");
   await app.press("Fit to window");
   expect(app.texts()).toContain("100%");
+  for (const index of [0, 1]) {
+    if (index === 1) await app.press("Preview");
+    await app.waitFor("After");
+    expect(app.texts().filter((text) => text === "Back").length).toBe(2);
+    await app.press(`Back >> nth=${index}`);
+    await app.waitFor("step-1");
+  }
 });

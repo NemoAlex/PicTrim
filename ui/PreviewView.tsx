@@ -322,6 +322,34 @@ export function PreviewView(props: { settings: () => BatchSettings; onBack: () =
     applyZoom(step);
   }
 
+  function ZoomControls(props: { modal?: boolean }) {
+    return (
+      <View class="flex-row items-center" style={{ gap: props.modal ? 8 : 6 }}>
+        <CircleIconButton
+          icon="minus"
+          label={copy().previewZoomOut}
+          disabled={zoom() <= MIN_ZOOM}
+          onPress={() => applyZoom(-0.25)}
+        />
+        <Button
+          accessibilityLabel={copy().previewZoomReset}
+          onPress={resetTransform}
+          class="h-[28px] px-[10px] rounded-full bg-[#e5e5e0] items-center justify-center"
+        >
+          <Text class="text-[12px] font-semibold text-[#211922]">
+            {() => `${Math.round(zoom() * 100)}%`}
+          </Text>
+        </Button>
+        <CircleIconButton
+          icon="plus"
+          label={copy().previewZoomIn}
+          disabled={zoom() >= MAX_ZOOM}
+          onPress={() => applyZoom(0.25)}
+        />
+      </View>
+    );
+  }
+
   function PreviewCanvas(canvas: { id: string; img: PreviewImage; modal?: boolean }) {
     const src = imageDataUri(canvas.img);
     const dragging = signal(false);
@@ -398,29 +426,7 @@ export function PreviewView(props: { settings: () => BatchSettings; onBack: () =
         </View>
 
         <If when={Boolean(pair())}>
-          <View class="flex-row items-center gap-[6px]">
-            <CircleIconButton
-              icon="minus"
-              label={copy().previewZoomOut}
-              disabled={zoom() <= MIN_ZOOM}
-              onPress={() => applyZoom(-0.25)}
-            />
-            <Button
-              accessibilityLabel={copy().previewZoomReset}
-              onPress={resetTransform}
-              class="h-[28px] px-[10px] rounded-full bg-[#e5e5e0] items-center justify-center"
-            >
-              <Text class="text-[12px] font-semibold text-[#211922]">
-                {() => `${Math.round(zoom() * 100)}%`}
-              </Text>
-            </Button>
-            <CircleIconButton
-              icon="plus"
-              label={copy().previewZoomIn}
-              disabled={zoom() >= MAX_ZOOM}
-              onPress={() => applyZoom(0.25)}
-            />
-          </View>
+          <ZoomControls />
         </If>
       </View>
 
@@ -612,27 +618,7 @@ export function PreviewView(props: { settings: () => BatchSettings; onBack: () =
                     <Text class="text-[13px] text-[#62625b]">{() => imageDetails(img)}</Text>
                   </View>
                   <View class="flex-row items-center gap-[8px]">
-                    <CircleIconButton
-                      icon="minus"
-                      label={copy().previewZoomOut}
-                      disabled={zoom() <= MIN_ZOOM}
-                      onPress={() => applyZoom(-0.25)}
-                    />
-                    <Button
-                      accessibilityLabel={copy().previewZoomReset}
-                      onPress={resetTransform}
-                      class="h-[28px] px-[10px] rounded-full bg-[#e5e5e0] items-center justify-center"
-                    >
-                      <Text class="text-[12px] font-semibold text-[#211922]">
-                        {() => `${Math.round(zoom() * 100)}%`}
-                      </Text>
-                    </Button>
-                    <CircleIconButton
-                      icon="plus"
-                      label={copy().previewZoomIn}
-                      disabled={zoom() >= MAX_ZOOM}
-                      onPress={() => applyZoom(0.25)}
-                    />
+                    <ZoomControls modal />
                     <CircleIconButton
                       icon="close"
                       label={copy().closePreviewZoom}
