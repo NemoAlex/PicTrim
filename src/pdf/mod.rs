@@ -48,6 +48,7 @@ impl Document {
         })
     }
 
+    #[cfg(test)]
     pub(crate) fn is_encrypted(&self) -> bool {
         unsafe { ffi::pt_qpdf_is_encrypted(self.handle) != 0 }
     }
@@ -91,7 +92,6 @@ impl Document {
         self.read_buffer(info, ffi::pt_qpdf_read_palette)
     }
 
-    #[allow(dead_code)]
     pub(crate) fn read_icc_profile(&mut self, info: &ImageInfo) -> Result<Vec<u8>, String> {
         self.read_buffer(info, ffi::pt_qpdf_read_icc_profile)
     }

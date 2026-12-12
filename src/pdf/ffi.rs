@@ -40,6 +40,7 @@ unsafe extern "C" {
         out_error: *mut *mut c_char,
     ) -> c_int;
     pub fn pt_qpdf_close(document: *mut DocumentHandle);
+    #[cfg(test)]
     pub fn pt_qpdf_is_encrypted(document: *mut DocumentHandle) -> c_int;
     pub fn pt_qpdf_has_signatures(document: *mut DocumentHandle) -> c_int;
     pub fn pt_qpdf_image_count(document: *mut DocumentHandle) -> usize;

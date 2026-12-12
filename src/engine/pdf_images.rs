@@ -32,7 +32,6 @@ pub(super) fn process_pdf(
 ) -> Result<PdfProcessResult, String> {
     let src_bytes = file_size(src);
     let mut document = pdf::Document::open(src).map_err(|err| format!("打开 PDF 失败: {err}"))?;
-    let _input_was_encrypted = document.is_encrypted();
     let infos = document.images()?;
     let mut warnings = Vec::new();
     if document.has_signatures() {
