@@ -1,0 +1,11 @@
+{
+  "name": "PicTrim",
+  "id": "com.nemoalex.pictrim",
+  "version": "0.1.6",
+  "build": 1,
+  "icon": "assets/icon.png",
+  "rust": ".",
+  "application": {
+    "quitMode": "lastWindowClosed"
+  }
+}
