@@ -6,6 +6,14 @@
 
 PicTrim 是一个开源免费的高性能图片批处理工具，支持批量缩放、压缩、旋转和格式转换。除了普通图片，也可以对 PDF 文件进行瘦身，对于图片量较大的 PDF 文件有非常明显的效果。
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/nsh-logo-solid-white.svg">
+    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="center">
+  </picture>
+  UI 使用 <a href="https://nsh.dev/">NSH</a> 构建。
+</p>
+
 ## 界面截图
 
 ![PicTrim 界面截图](assets/pictrim-screenshot-zh-CN.png)

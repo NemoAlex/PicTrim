@@ -6,6 +6,14 @@
 
 PicTrim is a free and open-source, high-performance batch image processor for resizing, compressing, rotating, and converting images. In addition to regular images, it can slim down PDF files, with especially noticeable results for PDFs that contain many images.
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/assets/nsh-logo-solid-white.svg">
+    <img src="docs/readme/assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="center">
+  </picture>
+  The UI is built with <a href="https://nsh.dev/">NSH</a>.
+</p>
+
 ## Screenshot
 
 ![PicTrim screenshot](docs/readme/assets/pictrim-screenshot-en.png)

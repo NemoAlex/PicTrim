@@ -6,6 +6,14 @@
 
 PicTrim est un outil libre, gratuit et performant de traitement d’images par lot. Il permet de redimensionner, compresser, faire pivoter et convertir des images en masse. En plus des images classiques, il peut alléger les fichiers PDF, avec des résultats particulièrement visibles pour ceux qui contiennent beaucoup d’images.
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/nsh-logo-solid-white.svg">
+    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="center">
+  </picture>
+  L’interface utilisateur est développée avec <a href="https://nsh.dev/">NSH</a>.
+</p>
+
 ## Capture d’écran
 
 ![PicTrim screenshot](assets/pictrim-screenshot-fr.png)

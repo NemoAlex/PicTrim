@@ -6,6 +6,14 @@
 
 PicTrim は、オープンソースで無料の高性能な画像バッチ処理ツールです。画像の一括リサイズ、圧縮、回転、形式変換に対応します。通常の画像だけでなく PDF ファイルも軽量化でき、画像が多い PDF ほど大きな効果が得られます。
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/nsh-logo-solid-white.svg">
+    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="center">
+  </picture>
+  UI は <a href="https://nsh.dev/">NSH</a> で構築しています。
+</p>
+
 ## スクリーンショット
 
 ![PicTrim screenshot](assets/pictrim-screenshot-ja.png)

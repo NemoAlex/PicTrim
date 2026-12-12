@@ -6,6 +6,14 @@
 
 PicTrim은 무료 오픈 소스 고성능 이미지 일괄 처리 도구로, 이미지 일괄 리사이즈, 압축, 회전, 형식 변환을 지원합니다. 일반 이미지뿐 아니라 PDF 파일의 용량도 줄일 수 있으며, 이미지가 많은 PDF일수록 효과가 더욱 뚜렷합니다.
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/nsh-logo-solid-white.svg">
+    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="center">
+  </picture>
+  UI는 <a href="https://nsh.dev/">NSH</a>로 구축했습니다.
+</p>
+
 ## 스크린샷
 
 ![PicTrim screenshot](assets/pictrim-screenshot-ko.png)

@@ -6,6 +6,14 @@
 
 PicTrim ist ein kostenloses, quelloffenes und leistungsstarkes Tool zur Stapelverarbeitung von Bildern. Es unterstützt das massenhafte Skalieren, Komprimieren, Drehen und Konvertieren. Neben normalen Bildern kann es auch PDF-Dateien verkleinern, was sich besonders bei PDFs mit vielen Bildern deutlich bemerkbar macht.
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/nsh-logo-solid-white.svg">
+    <img src="assets/nsh-logo-solid-black.svg" alt="" width="20" height="20" align="center">
+  </picture>
+  Die Benutzeroberfläche wurde mit <a href="https://nsh.dev/">NSH</a> entwickelt.
+</p>
+
 ## Bildschirmfoto
 
 ![PicTrim screenshot](assets/pictrim-screenshot-de.png)
