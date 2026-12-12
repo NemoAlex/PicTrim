@@ -10,6 +10,10 @@ on:
         description: "Release version, for example 0.1.0"
         required: true
         type: string
+      cache_only:
+        description: "Build and warm caches without signing or publishing"
+        type: boolean
+        default: false
       draft:
         description: "Create the GitHub Release as a draft"
         required: true
@@ -17,12 +21,20 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+  HOMEBREW_NO_ANALYTICS: "1"
 
 jobs:
   build:
     name: Build ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -92,9 +104,43 @@ jobs:
           irm https://nsh.dev/install.ps1 | iex
           echo "$env:LOCALAPPDATA\nsh\bin" >> $env:GITHUB_PATH
 
-      - name: Install macOS dependencies
+      - name: Install Apple Silicon libvips
+        if: matrix.name == 'macos-arm64'
+        shell: bash
+        run: |
+          brew install vips libarchive
+          echo "PKG_CONFIG_PATH=$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH:-}" >> "$GITHUB_ENV"
+
+      # Homebrew no longer publishes Intel bottles for libvips.
+      - name: Install Intel libvips binaries
+        if: matrix.name == 'macos-x64'
+        id: intel
+        uses: mamba-org/setup-micromamba@add3a49764cedee8ee24e82dfde87f5bc2914462 # v2
+        with:
+          environment-name: pictrim
+          init-shell: none
+          create-args: >-
+            --override-channels -c conda-forge
+            libvips=8.19.0 pkg-config zlib expat libxml2-devel
+
+      - name: Configure Intel library paths
+        if: matrix.name == 'macos-x64'
+        shell: bash
+        env:
+          PREFIX: ${{ steps.intel.outputs.environment-path }}
+        run: |
+          test -f "$PREFIX/lib/pkgconfig/vips.pc"
+          echo "PKG_CONFIG=$PREFIX/bin/pkg-config" >> "$GITHUB_ENV"
+          echo "PKG_CONFIG_LIBDIR=$PREFIX/lib/pkgconfig:$PREFIX/share/pkgconfig" >> "$GITHUB_ENV"
+          echo "RUSTFLAGS=-C link-arg=-Wl,-rpath,$PREFIX/lib" >> "$GITHUB_ENV"
+          echo "PICTRIM_BUILD_RPATH=$PREFIX/lib" >> "$GITHUB_ENV"
+
+      - name: Verify macOS libvips before compilation
         if: runner.os == 'macOS'
-        run: brew install vips
+        shell: bash
+        run: |
+          "${PKG_CONFIG:-pkg-config}" --modversion vips libarchive
+          "${PKG_CONFIG:-pkg-config}" --libs --cflags vips
 
       - name: Install Windows dependencies
         if: runner.os == 'Windows'
@@ -120,14 +166,24 @@ jobs:
         if: runner.os == 'Windows'
         run: node scripts/stage-vips-dlls.mjs
 
+      - name: Cache Cargo and NSH dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          shared-key: pictrim-${{ matrix.name }}-nsh-0.9.0
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
       - name: Check NSH app and Rust crate
+        if: matrix.name == 'macos-arm64'
         run: nsh check
 
-      - name: Run Rust and PDF smoke tests
-        run: cargo test --lib
-
-      - name: Run NSH UI tests
+      # Running the full NSH suite also runs the Rust crate tests.
+      - name: Run Rust, PDF and NSH UI tests
+        if: matrix.name == 'macos-arm64'
         run: nsh test
+
+      - name: Run Rust and PDF smoke tests
+        if: matrix.name != 'macos-arm64'
+        run: cargo test --locked --lib
 
       - name: Build macOS release artifacts
         if: runner.os == 'macOS'
@@ -166,12 +222,13 @@ jobs:
             throw "Could not locate dumpbin.exe"
           }
           $dependencies = & $dumpbin /DEPENDENTS $binary
+          if ($LASTEXITCODE -ne 0) { throw "dumpbin failed" }
           if ($dependencies -match "qpdf") {
             throw "Unexpected dynamic QPDF dependency"
           }
 
       - name: Sign, notarize, and package macOS release artifacts
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && !inputs.cache_only
         env:
           MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
           MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
@@ -181,6 +238,7 @@ jobs:
         run: ./scripts/sign-and-package-macos.sh
 
       - name: Upload build artifacts
+        if: ${{ !inputs.cache_only }}
         uses: actions/upload-artifact@v7
         with:
           name: PicTrim-${{ matrix.name }}
@@ -188,6 +246,9 @@ jobs:
           if-no-files-found: error
 
   publish:
+    if: ${{ !inputs.cache_only }}
+    permissions:
+      contents: write
     name: Publish GitHub Release
     needs: build
     runs-on: ubuntu-latest

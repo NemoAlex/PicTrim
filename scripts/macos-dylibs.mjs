@@ -76,6 +76,11 @@ export function bundleMacOSDylibs(binaryPath, frameworksDir) {
     }
   }
 
+  // The Intel build uses this path only while running tests and locating dylibs.
+  const buildRPath = process.env.PICTRIM_BUILD_RPATH;
+  if (buildRPath && getRPaths(binaryPath).includes(buildRPath)) {
+    execFileSync('install_name_tool', ['-delete_rpath', buildRPath, binaryPath]);
+  }
   verifyMacOSDylibs(binaryPath, frameworksDir);
   return copiedCount;
 }
