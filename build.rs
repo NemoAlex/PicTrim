@@ -226,10 +226,6 @@ fn build_pdf_native() {
 }
 
 fn main() {
-    println!("cargo:rerun-if-changed=assets");
-
-    build_pdf_native();
-
     #[cfg(not(target_os = "windows"))]
     {
         pkg_config::Config::new()
@@ -281,4 +277,6 @@ fn main() {
             println!("cargo:rustc-link-arg=/DEPENDENTLOADFLAG:0xA00");
         }
     }
+
+    build_pdf_native();
 }

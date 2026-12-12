@@ -14,7 +14,7 @@ name = "pictrim"
 path = "src/lib.rs"
 
 [build-dependencies]
-cc = "1"
+cc = { version = "1", features = ["parallel"] }
 pkg-config = "0.3"
 
 [dependencies]
