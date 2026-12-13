@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="512" height="512" viewBox="0 0 512 512" color-interpolation-filters="sRGB">
+  <title>PicTrim</title>
+  <defs>
+    <radialGradient id="navy" cx=".68" cy=".12" r=".85">
+      <stop stop-color="#15205c"/>
+      <stop offset=".67" stop-color="#0a1845"/>
+      <stop offset="1" stop-color="#031641"/>
+    </radialGradient>
+    <linearGradient id="mint" x2="0" y2=".24">
+      <stop stop-color="#0ac8d1"/>
+      <stop offset=".65" stop-color="#0083a7"/>
+      <stop offset="1" stop-color="#006984"/>
+    </linearGradient>
+    <linearGradient id="mint-edge">
+      <stop stop-color="#4debe4" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#30b5d5" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#13d2d1"/>
+    </linearGradient>
+    <linearGradient id="aqua" x2="-.052" y2=".32">
+      <stop stop-color="#02caff"/>
+      <stop offset=".49" stop-color="#0066bf"/>
+      <stop offset="1" stop-color="#003b9e"/>
+    </linearGradient>
+    <linearGradient id="aqua-edge">
+      <stop stop-color="#1a86ff" stop-opacity="0"/>
+      <stop offset=".72" stop-color="#2376ec" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#1da5fd"/>
+    </linearGradient>
+    <linearGradient id="glint" x1="0" y1="0" x2=".39" y2=".78">
+      <stop stop-color="white" stop-opacity=".55"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="108" y1="170" x2="310" y2="367">
+      <stop stop-color="#00a3ff"/>
+      <stop offset=".33" stop-color="#2466fb"/>
+      <stop offset=".66" stop-color="#6044fb"/>
+      <stop offset="1" stop-color="#a21eff"/>
+    </linearGradient>
+    <linearGradient id="peak" gradientUnits="userSpaceOnUse" x1="253" y1="214" x2="287" y2="332">
+      <stop stop-color="#b1a2fb"/>
+      <stop offset=".48" stop-color="#9470fa"/>
+      <stop offset="1" stop-color="#8a3bf9"/>
+    </linearGradient>
+    <linearGradient id="sunlight" gradientUnits="userSpaceOnUse" x1="218" y1="0" x2="310" y2="0">
+      <stop stop-color="#6468ff" stop-opacity=".31"/>
+      <stop offset=".45" stop-color="#b070fa" stop-opacity="0"/>
+      <stop offset="1" stop-color="#e554ff" stop-opacity=".29"/>
+    </linearGradient>
+    <linearGradient id="ridge" gradientUnits="userSpaceOnUse" x1="182" y1="265" x2="235" y2="378">
+      <stop stop-color="#0035a5"/>
+      <stop offset=".47" stop-color="#2935d0"/>
+      <stop offset="1" stop-color="#701af1"/>
+    </linearGradient>
+    <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="145" y1="314" x2="133" y2="381">
+      <stop stop-color="#314cf3" stop-opacity="0"/>
+      <stop offset="1" stop-color="#4241eb" stop-opacity=".68"/>
+    </linearGradient>
+    <linearGradient id="porcelain" gradientUnits="userSpaceOnUse" x1="400" y1="200" x2="244" y2="418">
+      <stop stop-color="#f9f9fe"/>
+      <stop offset=".68" stop-color="#f0f2fc"/>
+      <stop offset="1" stop-color="#eceefb"/>
+    </linearGradient>
+    <linearGradient id="joint" gradientUnits="userSpaceOnUse" x1="317" y1="334" x2="338" y2="354">
+      <stop stop-color="#465a9c"/>
+      <stop offset=".18" stop-color="#a6b3e0"/>
+      <stop offset=".71" stop-color="#edeffb"/>
+      <stop offset="1" stop-color="#eff1fc"/>
+    </linearGradient>
+    <linearGradient id="bevel" x2="0" y2="1">
+      <stop stop-color="#c8ceeb"/>
+      <stop offset=".48" stop-color="#eceffd"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <linearGradient id="enamel" x2="0" y2="1">
+      <stop stop-color="#f3f4fc"/>
+      <stop offset="1" stop-color="#eaeefc"/>
+    </linearGradient>
+    <filter id="soft" x="-.5" y="-.5" width="2" height="2">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="near" x="-.6" y="-.6" width="2.2" height="2.2">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <clipPath id="cut"><path d="M100 100H400V192.8L210 382.8H100Z"/></clipPath>
+    <path id="photo" d="M128 168.5 316 163 Q336.5 162.6 337 183.5 L339 254 214 379 134 380 Q112.5 380.5 112 358 L107.5 190 Q107 169.3 128 168.5Z"/>
+    <clipPath id="frame"><use xlink:href="#photo"/></clipPath>
+    <path id="hill" d="M105 345 173.6 266.7 Q180 260 187 266.4 L261 340 265 390H105Z"/>
+    <path id="blade" fill-rule="evenodd" d="M259.6 346.4 399.5 200.3 Q402.4 197.6 404.2 201.3
+      C412.4 215.6 411 233 401.3 245.3 L330.4 320.7 285 368.3 Q280.4 373.1 280.6 381
+      C280.6 401.5 264.4 418 244 418 S207.4 401.5 207.4 381
+      C207.4 354.2 234.3 336.8 259.6 346.4Z
+      M223.4 381.2a20.6 21 0 1 0 41.2 0 20.6 21 0 1 0-41.2 0Z"/>
+    <path id="handle" fill-rule="evenodd" d="M303 342 327 317 354.5 345.9
+      C378.1 337.5 403 355.5 403 381 C403 401.6 386.7 418 366.4 418
+      S329.6 401.6 329.8 381 C329.9 375.7 331.9 372.3 328.3 368Z
+      M345.9 381.2a20.6 21 0 1 0 41.2 0 20.6 21 0 1 0-41.2 0Z"/>
+  </defs>
+
+  <path id="background" fill="url(#navy)" d="M158 49H354C433.5 49 463 78.5 463 158V354
+    C463 433.5 433.5 463 354 463H158C78.5 463 49 433.5 49 354V158C49 78.5 78.5 49 158 49Z"/>
+
+  <g clip-path="url(#cut)">
+    <g id="back-photo" transform="translate(166.4 108.2) rotate(9.55)">
+      <rect width="228" height="195" rx="20" y="8" fill="#000722" opacity=".58" filter="url(#soft)"/>
+      <rect width="228" height="195" rx="20" fill="url(#mint)"/>
+      <rect width="228" height="195" rx="20" fill="url(#mint-edge)" stroke="url(#glint)"/>
+    </g>
+    <g id="middle-photo" transform="translate(130.4 134.7) rotate(4.57)">
+      <rect width="236" height="200" rx="20" y="7" fill="#00154c" opacity=".65" filter="url(#soft)"/>
+      <rect width="236" height="200" rx="20" fill="url(#aqua)"/>
+      <rect width="236" height="200" rx="20" fill="url(#aqua-edge)" stroke="url(#glint)"/>
+    </g>
+  </g>
+  <g id="landscape">
+    <use xlink:href="#photo" transform="translate(3 9)" fill="#000525" opacity=".65" filter="url(#soft)"/>
+    <g clip-path="url(#frame)">
+      <use xlink:href="#photo" fill="url(#sky)"/>
+      <circle cx="168" cy="224" r="18" fill="#002dd4" opacity=".48" filter="url(#near)"/>
+      <ellipse cx="168" cy="218.8" rx="18" ry="18.3" fill="url(#enamel)" stroke="white"/>
+      <path id="mountain" d="M198 296 253 220 Q260 211.8 267 220.6 L324 283 261 346Z" fill="url(#peak)" stroke="url(#glint)" stroke-width="1.5"/>
+      <use xlink:href="#mountain" fill="url(#sunlight)" stroke="none"/>
+      <use xlink:href="#hill" fill="url(#ridge)"/>
+      <use xlink:href="#hill" fill="url(#violet)"/>
+      <use xlink:href="#photo" fill="none" stroke="url(#glint)" stroke-width="2"/>
+    </g>
+  </g>
+  <g id="scissors">
+    <g fill="#00051b" opacity=".65" filter="url(#soft)" transform="translate(1 9)">
+      <use xlink:href="#handle"/>
+      <use xlink:href="#blade"/>
+    </g>
+    <use xlink:href="#handle" fill="url(#joint)"/>
+    <use xlink:href="#blade" fill="url(#porcelain)"/>
+    <g fill="none" stroke="white" stroke-width="1.4">
+      <path d="M208.1 381 C208.1 354.9 234.3 337.5 259.8 347.2 L400 201 Q402 199 403.5 201.8"/>
+      <path d="M331 322 354.4 346.7 A36 36 0 0 1 402.2 380"/>
+    </g>
+    <g fill="none" stroke="url(#bevel)" stroke-width="2">
+      <ellipse cx="244" cy="381.2" rx="21.6" ry="21.9"/>
+      <ellipse cx="366.5" cy="381.2" rx="21.6" ry="21.9"/>
+    </g>
+    <circle cx="306" cy="322" r="14" fill="#d6dcf4"/>
+    <circle cx="306" cy="322" r="10" fill="#0d2e8d"/>
+  </g>
+</svg>
