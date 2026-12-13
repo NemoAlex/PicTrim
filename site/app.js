@@ -1,29 +1,42 @@
 const language = document.querySelector('#lang')
 const dialog = document.querySelector('dialog')
-const title = document.title
-const translations = [...document.querySelectorAll('[data-zh]')].map(element => ({
-  element, english: element.innerHTML
-}))
+const translations = JSON.parse(document.querySelector('#translations').textContent)
+const locales = Object.keys(translations)
+for (const locale of locales) {
+  const option = new Option(translations[locale].name, locale)
+  option.lang = locale
+  language.add(option)
+}
 
-function render(chinese) {
-  document.documentElement.lang = chinese ? 'zh-CN' : 'en'
-  document.title = chinese ? 'PicTrim · macOS 和 Windows 图片批处理工具' : title
-  for (const {element, english} of translations) {
-    element.innerHTML = chinese ? element.dataset.zh : english
+function matchLocale(value) {
+  const code = value?.toLowerCase().split('-')[0]
+  return locales.find(locale => locale.split('-')[0] === code)
+}
+
+function render(locale) {
+  const text = translations[locale]
+  language.value = locale
+  language.setAttribute('aria-label', text.language)
+  document.querySelector('#current').textContent = text.name
+  document.documentElement.lang = locale
+  document.title = 'PicTrim · ' + text.title
+  document.querySelector('meta[name="description"]').content = text.intro
+  for (const element of document.querySelectorAll('[data-text]')) {
+    element.textContent = text[element.dataset.text]
   }
-  document.querySelector('#screen').src = chinese ? 'pictrim-screenshot-zh-CN.png' : 'pictrim-screenshot-en.png'
-  document.querySelector('#close').ariaLabel = chinese ? '关闭' : 'Close'
+  document.querySelector('#screen').src = 'pictrim-screenshot-' + locale + '.png'
+  document.querySelector('#close').setAttribute('aria-label', text.close)
 }
 
-const url = new URL(location.href)
-render((url.searchParams.get('lang') || navigator.language).startsWith('zh'))
-language.onclick = () => {
-  const chinese = document.documentElement.lang === 'en'
-  url.searchParams.set('lang', chinese ? 'zh' : 'en')
-  url.hash = location.hash
-  history.replaceState(null, '', url)
-  render(chinese)
+const requested = new URLSearchParams(location.search).get('lang')
+render(matchLocale(requested) || navigator.languages.map(matchLocale).find(Boolean) || 'en')
+language.onchange = () => {
+  const url = new URL(location.href)
+  url.searchParams.set('lang', language.value)
+  if (location.protocol !== 'file:') history.replaceState(null, '', url)
+  render(language.value)
 }
+
 document.querySelectorAll('[data-download]').forEach(button => {
   button.onclick = () => dialog.showModal()
 })

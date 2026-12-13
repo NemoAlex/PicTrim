@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PicTrim · Batch image processing for macOS and Windows</title>
-<meta name="description" content="Resize, crop, compress and convert images in batches on your desktop. Free and open source for macOS and Windows.">
+<title>PicTrim · {{title}}</title>
+<meta name="description" content="{{intro}}">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<script type="application/json" id="translations">{{translations}}</script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -15,20 +16,20 @@
  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 </svg>
 <header>
- <a class="brand" href="./"><img src="icon.png" width="44" height="44" alt="">PicTrim</a>
- <nav><a href="#features" data-zh="功能">Features</a><a href="#guide" data-zh="快速上手">How it works</a><a href="#faq" data-zh="常见问题">FAQ</a></nav>
- <button id="lang"><svg><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg> <span data-zh="English">中文</span></button>
- <button class="dark" data-download data-zh="下载">Download</button>
+ <a class="brand" href="#"><img src="icon.png" width="44" height="44" alt="">PicTrim</a>
+ <nav><a href="#features" data-text="features">{{features}}</a><a href="#guide" data-text="guide">{{guide}}</a><a href="#faq" data-text="faq">{{faq}}</a></nav>
+ <label class="language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg> <span id="current"></span><select id="lang"></select></label>
+ <button class="dark" data-download data-text="download">{{download}}</button>
 </header>
 <main>
  <section class="hero">
   <div>
-   <a class="version" href="https://github.com/NemoAlex/PicTrim/releases/latest"><i></i><span class="tag">{{version}}</span><span data-zh="免费开源">Free &amp; open source</span></a>
-   <h1><span data-zh="批量处理图片，">Batch image<br>processing,</span><br><em data-zh="轻松搞定。">simplified.</em></h1>
-   <p data-zh="一次完成整批图片的缩放、裁剪、压缩和格式转换。所有处理都在你的电脑上完成。">Resize, crop, compress, and convert images in one go. Everything runs locally on your computer.</p>
-   <div class="actions"><button class="primary" data-download><svg><use href="#down"/></svg><span data-zh="下载 PicTrim">Download PicTrim</span></button>
+   <a class="version" href="https://github.com/NemoAlex/PicTrim/releases/latest"><i></i><span class="tag">{{version}}</span><span data-text="free">{{free}}</span></a>
+   <h1><span data-text="heading">{{heading}}</span><br><em data-text="accent">{{accent}}</em></h1>
+   <p data-text="intro">{{intro}}</p>
+   <div class="actions"><button class="primary" data-download><svg><use href="#down"/></svg><span data-text="get">{{get}}</span></button>
    <a class="secondary" href="https://github.com/NemoAlex/PicTrim"><svg><use href="#git"/></svg>GitHub</a></div>
-   <small data-zh="适用于 macOS 和 Windows">Available for macOS and Windows</small>
+   <small data-text="platforms">{{platforms}}</small>
   </div>
   <div class="art" aria-hidden="true">
    <div class="print back"></div><div class="print mid"></div>
@@ -37,35 +38,48 @@
   </div>
  </section>
  <section id="features">
-  <article><svg><path d="M2 7h14v15M7 2v15h15M11 13 21 3m-6 0h6v6"/></svg><h3 data-zh="批量调整尺寸">Batch resizing</h3><p data-zh="拖入整个文件夹，统一缩放、裁剪或旋转图片。">Drop in a folder to resize, crop, or rotate every image at once.</p></article>
-  <article><svg><path d="M3 4l6 6M3 10h6V4m12 16-6-6m6 0h-6v6M3 20 20 3"/></svg><h3 data-zh="压缩与转换">Compress &amp; convert</h3><p data-zh="预览画质变化，保留原格式或导出 JPG、PNG、WebP。">Preview quality changes and export to JPG, PNG, or WebP.</p></article>
-  <article><svg><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 17l3-4 2 2 1-1 2 3z"/></svg><h3 data-zh="PDF 图片处理">PDF image tools</h3><p data-zh="压缩 PDF 中的图片，也可以将内嵌图片单独导出。">Shrink images inside a PDF or extract them as separate files.</p></article>
+  <article>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h17l-3-3M3 12h17l-3-3M3 18h17l-3-3"/></svg>
+   <h3 data-text="parallel">{{parallel}}</h3>
+   <p data-text="parallelText">{{parallelText}}</p>
+  </article>
+  <article>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v4M3 18a2 2 0 0 0 2 2h5M14 17h8m-3-3 3 3-3 3"/></svg>
+   <h3 data-text="scan">{{scan}}</h3>
+   <p data-text="scanText">{{scanText}}</p>
+  </article>
+  <article>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a9 9 0 1 0 1 7M20 3v5h-5M8 12l3 3 5-6"/></svg>
+   <h3 data-text="skip">{{skip}}</h3>
+   <p data-text="skipText">{{skipText}}</p>
+  </article>
  </section>
  <section id="guide">
-  <div><h2 data-zh="快速上手">How it works</h2>
-   <h3 data-zh="1. 添加文件或文件夹">1. Add files or folders</h3><p data-zh="把图片或 PDF 拖到窗口中。">Drag your images or PDFs into PicTrim.</p>
-   <h3 data-zh="2. 设置输出选项">2. Choose your settings</h3><p data-zh="选好输出目录，设置尺寸、格式和质量。">Pick an output folder, size, format, and quality.</p>
-   <h3 data-zh="3. 预览并开始处理">3. Preview and start</h3><p data-zh="对比处理前后的图片，确认后点击「开始处理」。">Compare the original with the preview, then click Start to process the batch.</p>
+  <div><h2 data-text="guide">{{guide}}</h2>
+   <h3 data-text="add">{{add}}</h3><p data-text="addText">{{addText}}</p>
+   <h3 data-text="settings">{{settings}}</h3><p data-text="settingsText">{{settingsText}}</p>
+   <h3 data-text="preview">{{preview}}</h3><p data-text="previewText">{{previewText}}</p>
   </div>
   <img width="2304" height="1984" loading="lazy" alt="PicTrim" id="screen">
  </section>
  <section id="faq">
-  <h2 data-zh="常见问题">FAQ</h2>
-  <details><summary data-zh="图片需要上传吗？">Do I need to upload my files?</summary><p data-zh="不需要。PicTrim 在本机处理文件，可以离线使用。">No. PicTrim processes files on your desktop and works offline.</p></details>
-  <details><summary data-zh="支持哪些输入格式？">Which files can I open?</summary><p>JPG, JPEG, JFIF, PNG, WebP, BMP, TIF, TIFF, GIF, PDF.</p></details>
-  <details><summary data-zh="如何压缩 PDF？">How do I compress a PDF?</summary><p data-zh="选择「保持原格式」来压缩内嵌图片，保留文字和矢量图形。重新保存会使原有数字签名失效。">Choose Keep original to compress embedded images while retaining text and vector graphics. Rewriting a signed PDF invalidates its digital signatures.</p></details>
+  <h2 data-text="faq">{{faq}}</h2>
+  <details><summary data-text="upload">{{upload}}</summary><p data-text="uploadText">{{uploadText}}</p></details>
+  <details><summary data-text="formats">{{formats}}</summary><p>JPG, JPEG, JFIF, PNG, WebP, BMP, TIF, TIFF, GIF, PDF.</p></details>
+  <details><summary data-text="tasks">{{tasks}}</summary><p data-text="tasksText">{{tasksText}}</p></details>
+  <details><summary data-text="pdf">{{pdf}}</summary><p data-text="pdfText">{{pdfText}}</p></details>
  </section>
 </main>
-<footer>PicTrim · MIT <a href="https://github.com/NemoAlex/PicTrim/issues" data-zh="反馈问题">Report an issue</a></footer>
+<footer>PicTrim · MIT <a href="https://github.com/NemoAlex/PicTrim/issues" data-text="issue">{{issue}}</a></footer>
 <dialog aria-labelledby="title">
  <button id="close" aria-label="Close">×</button>
- <h2 id="title" data-zh="下载 PicTrim">Download PicTrim</h2>
+ <h2 id="title" data-text="get">{{get}}</h2>
  <p class="tag">{{version}}</p>
  <a data-package="macOS-arm64.dmg">macOS · Apple Silicon</a>
  <a data-package="macOS-x64.dmg">macOS · Intel</a>
  <a data-package="Windows-x64.zip">Windows 10 / 11 · x64</a>
- <p data-zh="macOS 安装包已通过 Apple 公证。Windows 版本尚未签名，首次启动可能出现 SmartScreen 提示。">macOS builds are notarized by Apple. Windows builds are unsigned and may trigger a SmartScreen warning.</p>
- <a href="https://github.com/NemoAlex/PicTrim/releases" data-zh="查看所有版本 ↗">All releases ↗</a>
+ <p data-text="notice">{{notice}}</p>
+ <a href="https://github.com/NemoAlex/PicTrim/releases" data-text="releases">{{releases}}</a>
 </dialog>
 </body>
 </html>
