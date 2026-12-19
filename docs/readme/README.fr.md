@@ -19,7 +19,7 @@ PicTrim est une application de bureau libre et gratuite pour redimensionner, rec
 - macOS · Apple Silicon (`arm64.dmg`) / Intel (`x64.dmg`)
 - Windows 10 / 11 · `Windows-x64.zip`
 
-Les builds macOS sont signés avec un certificat Developer ID et notariés par Apple. Les builds Windows ne sont actuellement pas signés et peuvent afficher un avertissement SmartScreen au premier lancement. Aucun paquet Linux n’est disponible pour le moment.
+Les builds macOS sont signés avec un certificat Developer ID et notariés par Apple. Les builds Windows peuvent afficher un avertissement SmartScreen au premier lancement. Aucun paquet Linux n’est disponible pour le moment.
 
 ![PicTrim – Capture d’écran](assets/pictrim-screenshot-fr.png)
 

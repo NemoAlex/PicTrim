@@ -19,7 +19,7 @@ PicTrim is a free, open-source desktop app for resizing, cropping, compressing, 
 - macOS · Apple Silicon (`arm64.dmg`) / Intel (`x64.dmg`)
 - Windows 10 / 11 · `Windows-x64.zip`
 
-macOS release builds are signed with a Developer ID certificate and notarized by Apple. Windows builds are currently unsigned and may show a SmartScreen warning on first launch. No Linux package is available yet.
+macOS release builds are signed with a Developer ID certificate and notarized by Apple. Windows builds may show a SmartScreen warning on first launch. No Linux package is available yet.
 
 ![PicTrim](docs/readme/assets/pictrim-screenshot-en.png)
 

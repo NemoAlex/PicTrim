@@ -34,7 +34,7 @@
     "pdf": "How do I compress a PDF?",
     "pdfText": "Choose Keep original to compress embedded images while retaining text and vector graphics. Rewriting a signed PDF invalidates its digital signatures. Choose JPG, PNG, or WebP to extract the images instead.",
     "issue": "Report an issue",
-    "notice": "macOS builds are notarized by Apple. Windows builds are unsigned and may trigger a SmartScreen warning.",
+    "notice": "macOS builds are notarized by Apple. Windows builds may trigger a SmartScreen warning.",
     "releases": "All releases ↗"
   },
   "zh-CN": {
@@ -72,7 +72,7 @@
     "pdf": "如何压缩 PDF？",
     "pdfText": "选择「保持原格式」来压缩内嵌图片，保留文字和矢量图形。重新保存会使原有数字签名失效。选择 JPG、PNG 或 WebP 则会单独导出内嵌图片。",
     "issue": "反馈问题",
-    "notice": "macOS 安装包已通过 Apple 公证。Windows 版本尚未签名，首次启动可能出现 SmartScreen 提示。",
+    "notice": "macOS 安装包已通过 Apple 公证。Windows 版本首次启动时可能出现 SmartScreen 提示。",
     "releases": "查看所有版本 ↗"
   },
   "ja": {
@@ -110,7 +110,7 @@
     "pdf": "PDF を圧縮するには？",
     "pdfText": "「元の形式を保持」を選ぶと、文字とベクター画像を残して埋め込み画像を圧縮します。保存した PDF では元の電子署名が無効になります。JPG、PNG、WebP を選ぶと、画像を個別に抽出できます。",
     "issue": "問題を報告",
-    "notice": "macOS 版は Apple の公証を受けています。Windows 版は未署名のため、初回起動時に SmartScreen の警告が表示される場合があります。",
+    "notice": "macOS 版は Apple の公証を受けています。Windows 版では初回起動時に SmartScreen の警告が表示される場合があります。",
     "releases": "すべてのリリース ↗"
   },
   "ko": {
@@ -148,7 +148,7 @@
     "pdf": "PDF는 어떻게 압축하나요?",
     "pdfText": "‘원본 형식 유지’를 선택하면 텍스트와 벡터 그래픽을 유지하면서 포함된 이미지를 압축합니다. 새 PDF에서는 기존 디지털 서명이 무효화됩니다. JPG, PNG 또는 WebP를 선택하면 이미지를 개별 파일로 추출합니다.",
     "issue": "문제 신고",
-    "notice": "macOS 버전은 Apple 공증을 받았습니다. Windows 버전은 서명되지 않아 처음 실행할 때 SmartScreen 경고가 표시될 수 있습니다.",
+    "notice": "macOS 버전은 Apple 공증을 받았습니다. Windows 버전은 처음 실행할 때 SmartScreen 경고가 표시될 수 있습니다.",
     "releases": "모든 릴리스 ↗"
   },
   "fr": {
@@ -186,7 +186,7 @@
     "pdf": "Comment compresser un PDF ?",
     "pdfText": "Choisissez « Conserver l'original » pour compresser les images intégrées tout en conservant le texte et les éléments vectoriels. Les signatures numériques deviennent invalides dans le nouveau PDF. Sélectionnez JPG, PNG ou WebP pour extraire les images séparément.",
     "issue": "Signaler un problème",
-    "notice": "La version macOS est notariée par Apple. La version Windows n’est pas signée et peut déclencher une alerte SmartScreen au premier lancement.",
+    "notice": "La version macOS est notariée par Apple. La version Windows peut déclencher une alerte SmartScreen au premier lancement.",
     "releases": "Toutes les versions ↗"
   },
   "de": {
@@ -224,7 +224,7 @@
     "pdf": "Wie komprimiere ich eine PDF-Datei?",
     "pdfText": "Wählen Sie „Originalformat behalten“, um eingebettete Bilder zu komprimieren. Text und Vektorgrafiken bleiben erhalten. Digitale Signaturen sind in der neuen PDF ungültig. Mit JPG, PNG oder WebP extrahieren Sie die Bilder einzeln.",
     "issue": "Problem melden",
-    "notice": "Die macOS-Version wurde von Apple notarisiert. Die Windows-Version ist nicht signiert. Beim ersten Start kann eine SmartScreen-Warnung erscheinen.",
+    "notice": "Die macOS-Version wurde von Apple notarisiert. Beim ersten Start unter Windows kann eine SmartScreen-Warnung erscheinen.",
     "releases": "Alle Versionen ↗"
   }
 }

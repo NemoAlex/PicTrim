@@ -9,7 +9,7 @@ on:
       - 'assets/icon.png'
       - '.github/workflows/pages.yml'
   workflow_run:
-    workflows: [Release]
+    workflows: [Verify signatures and publish]
     types: [completed]
   release:
     types: [published]

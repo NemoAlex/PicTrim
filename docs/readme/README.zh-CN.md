@@ -19,7 +19,7 @@ PicTrim 是一款免费开源的图片批处理工具，支持缩放、裁剪、
 - macOS · Apple Silicon (`arm64.dmg`) / Intel (`x64.dmg`)
 - Windows 10 / 11 · `Windows-x64.zip`
 
-macOS 发布构建已使用 Developer ID 证书签名并通过 Apple 公证。Windows 构建目前尚未签名，首次打开时可能显示 SmartScreen 警告。暂未提供 Linux 安装包。
+macOS 发布构建已使用 Developer ID 证书签名并通过 Apple 公证。Windows 构建首次打开时可能显示 SmartScreen 警告。暂未提供 Linux 安装包。
 
 ![PicTrim 界面截图](assets/pictrim-screenshot-zh-CN.png)
 

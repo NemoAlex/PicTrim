@@ -19,7 +19,7 @@ PicTrim은 무료 오픈 소스 데스크톱 앱입니다. 여러 이미지의 �
 - macOS · Apple Silicon (`arm64.dmg`) / Intel (`x64.dmg`)
 - Windows 10 / 11 · `Windows-x64.zip`
 
-macOS 릴리스 빌드는 Developer ID 인증서로 서명되고 Apple 공증을 받습니다. Windows 빌드는 현재 서명되지 않아 처음 실행할 때 SmartScreen 경고가 표시될 수 있습니다. Linux 패키지는 아직 제공하지 않습니다.
+macOS 릴리스 빌드는 Developer ID 인증서로 서명되고 Apple 공증을 받습니다. Windows 빌드는 처음 실행할 때 SmartScreen 경고가 표시될 수 있습니다. Linux 패키지는 아직 제공하지 않습니다.
 
 ![PicTrim – 스크린샷](assets/pictrim-screenshot-ko.png)
 

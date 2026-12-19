@@ -19,7 +19,7 @@ PicTrim ist eine kostenlose Open-Source-Desktopanwendung, mit der Sie Bilder sta
 - macOS · Apple Silicon (`arm64.dmg`) / Intel (`x64.dmg`)
 - Windows 10 / 11 · `Windows-x64.zip`
 
-macOS-Release-Builds sind mit einem Developer-ID-Zertifikat signiert und von Apple notarisiert. Windows-Builds sind derzeit nicht signiert und können beim ersten Start eine SmartScreen-Warnung anzeigen. Für Linux gibt es noch kein Paket.
+macOS-Release-Builds sind mit einem Developer-ID-Zertifikat signiert und von Apple notarisiert. Windows-Builds können beim ersten Start eine SmartScreen-Warnung anzeigen. Für Linux gibt es noch kein Paket.
 
 ![PicTrim – Bildschirmfoto](assets/pictrim-screenshot-de.png)
 
