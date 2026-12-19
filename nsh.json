@@ -1,7 +1,7 @@
 {
   "name": "PicTrim",
   "id": "com.nemoalex.pictrim",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "build": 1,
   "icon": "assets/icon.png",
   "rust": ".",
