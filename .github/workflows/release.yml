@@ -7,18 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version, for example 0.1.0"
+        description: "Test build only (no signing or publishing). Enter the current version"
         required: true
         type: string
-      cache_only:
-        description: "Build and warm caches without signing or publishing"
-        type: boolean
-        default: false
-      draft:
-        description: "Create the GitHub Release as a draft"
-        required: true
-        default: true
-        type: boolean
 
 permissions:
   contents: read
@@ -41,17 +32,19 @@ jobs:
         include:
           - name: windows-x64
             os: windows-latest
-            artifact: release/*.zip
+            artifact: |
+              release/*.zip
+              release/SHA256SUMS
           - name: macos-arm64
             os: macos-15
-            artifact: release/*.dmg
+            artifact: release/PicTrim.app.tar
           - name: macos-x64
             os: macos-15-intel
-            artifact: release/*.dmg
+            artifact: release/PicTrim.app.tar
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -69,13 +62,13 @@ jobs:
             const expected = process.env.RELEASE_VERSION;
             const nsh = JSON.parse(fs.readFileSync("./nsh.json", "utf8"));
             if (nsh.version !== expected) {
-              throw new Error(`nsh.json version ${nsh.version} does not match ${expected}`);
+              throw new Error(\`nsh.json version ${nsh.version} does not match ${expected}\`);
             }
             const cargo = fs.readFileSync("./Cargo.toml", "utf8");
             const pkgSection = cargo.match(/\[package\][\s\S]*?(?=\n\[|$)/)?.[0] || "";
             const cargoVersion = pkgSection.match(/^\s*version\s*=\s*"([^"]+)"/m)?.[1];
             if (cargoVersion !== expected) {
-              throw new Error(`Cargo.toml version ${cargoVersion} does not match ${expected}`);
+              throw new Error(\`Cargo.toml version ${cargoVersion} does not match ${expected}\`);
             }
           '
         env:
@@ -235,82 +228,74 @@ jobs:
             throw "Unexpected dynamic QPDF dependency"
           }
 
-      - name: Sign, notarize, and package macOS release artifacts
-        if: runner.os == 'macOS' && !inputs.cache_only
-        env:
-          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
-          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: ./scripts/sign-and-package-macos.sh
+      - name: Preserve app permissions and symlinks
+        if: github.event_name == 'push' && runner.os == 'macOS'
+        run: tar -C release/PicTrim -cf release/PicTrim.app.tar PicTrim.app
 
-      - name: Upload build artifacts
-        if: ${{ !inputs.cache_only }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: PicTrim-${{ matrix.name }}
-          path: ${{ matrix.artifact }}
-          if-no-files-found: error
-
-  publish:
-    if: ${{ !inputs.cache_only }}
-    permissions:
-      contents: write
-    name: Publish GitHub Release
-    needs: build
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: release-artifacts
-          merge-multiple: true
-
-      - name: Create GitHub Release
+      - name: Checksum Windows archive
+        if: github.event_name == 'push' && runner.os == 'Windows'
         shell: bash
         run: |
-          version="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
-          draft="${INPUT_DRAFT:-false}"
-          draft_flag=""
-          if [ "${draft}" = "true" ]; then
-            draft_flag="--draft"
-          fi
+          python -B scripts/test_windows_sign.py
+          cd release
+          python - <<'PYTHON'
+          import hashlib, pathlib
+          archive, = pathlib.Path(".").glob("PicTrim-*.zip")
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          pathlib.Path("SHA256SUMS").write_bytes(f"{digest}  {archive.name}\n".encode())
+          PYTHON
 
-          tag="v${version}"
-          if gh release view "$tag" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload "$tag" release-artifacts/* \
-              --clobber \
-              --repo "${GITHUB_REPOSITORY}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'push'
+        with:
+          name: ${{ runner.os == 'macOS' && 'unsigned-' || '' }}PicTrim-${{ matrix.name }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+          retention-days: 7
 
-            while IFS= read -r asset; do
-              if [ ! -f "release-artifacts/${asset}" ]; then
-                gh release delete-asset "$tag" "$asset" \
-                  --yes \
-                  --repo "${GITHUB_REPOSITORY}"
-              fi
-            done < <(gh release view "$tag" \
-              --repo "${GITHUB_REPOSITORY}" \
-              --json assets \
-              --jq '.assets[].name')
-
-            gh api --method POST \
-              "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
-              -f tag_name="$tag" \
-              --jq '.body' > release-notes.md
-            gh release edit "$tag" \
-              --repo "${GITHUB_REPOSITORY}" \
-              --title "PicTrim v${version}" \
-              --notes-file release-notes.md
-          else
-            gh release create "$tag" release-artifacts/* \
-              --repo "${GITHUB_REPOSITORY}" \
-              --title "PicTrim v${version}" \
-              --generate-notes \
-              ${draft_flag}
-          fi
+  sign:
+    needs: build
+    if: github.event_name == 'push'
+    environment: macos-release
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            os: macos-15
+          - arch: x64
+            os: macos-15-intel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-PicTrim-macos-${{ matrix.arch }}
+          path: release
+      - run: |
+          mkdir -p release/PicTrim
+          tar -xf release/PicTrim.app.tar -C release/PicTrim
+      - name: Sign, notarize and verify macOS app and DMG
         env:
-          GH_TOKEN: ${{ github.token }}
-          INPUT_VERSION: ${{ github.event.inputs.version }}
-          INPUT_DRAFT: ${{ github.event.inputs.draft }}
+          APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: X445P3GV45
+        run: ./scripts/sign-and-package-macos.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: PicTrim-macos-${{ matrix.arch }}
+          path: release/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  ready:
+    needs: sign
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Awaiting SimplySign. Run locally on macOS: \`python3 scripts/windows_sign.py $GITHUB_RUN_ID\`. Add \`--draft\` for a draft." >> "$GITHUB_STEP_SUMMARY"

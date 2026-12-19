@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+umask 077
 
 required_variables=(
-  MAC_CSC_LINK
-  MAC_CSC_KEY_PASSWORD
+  APPLE_CERTIFICATE_P12
+  APPLE_CERTIFICATE_PASSWORD
   APPLE_ID
-  APPLE_APP_SPECIFIC_PASSWORD
+  APPLE_APP_PASSWORD
   APPLE_TEAM_ID
 )
 for variable_name in "${required_variables[@]}"; do
@@ -53,7 +54,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-printf '%s' "$MAC_CSC_LINK" | openssl base64 -d -A -out "$certificate_path"
+printf '%s' "$APPLE_CERTIFICATE_P12" | openssl base64 -d -A -out "$certificate_path"
 security create-keychain -p "$keychain_password" "$keychain_path"
 security unlock-keychain -p "$keychain_password" "$keychain_path"
 security set-keychain-settings -lut 21600 "$keychain_path"
@@ -68,13 +69,13 @@ while IFS= read -r existing_keychain; do
 done < <(security list-keychains -d user)
 security list-keychains -d user -s "${keychain_search_list[@]}"
 
-security import "$certificate_path" \
+security import "$certificate_path" -f pkcs12 -x \
   -k "$keychain_path" \
-  -P "$MAC_CSC_KEY_PASSWORD" \
+  -P "$APPLE_CERTIFICATE_PASSWORD" \
   -T /usr/bin/codesign \
   -T /usr/bin/security
 security set-key-partition-list \
-  -S apple-tool:,apple: \
+  -S apple-tool:,apple:,codesign: \
   -s \
   -k "$keychain_password" \
   "$keychain_path" >/dev/null
@@ -82,8 +83,8 @@ security set-key-partition-list \
 identity="$(security find-identity -v -p codesigning "$keychain_path" \
   | sed -nE 's/^[[:space:]]*[0-9]+\) [A-F0-9]{40} "(Developer ID Application:.*)"$/\1/p' \
   | head -n 1)"
-if [[ -z "$identity" ]]; then
-  echo "Error: the .p12 does not contain a valid Developer ID Application identity with its private key." >&2
+if [[ "$identity" != "Developer ID Application: Nemo Alex (X445P3GV45)" || "$APPLE_TEAM_ID" != X445P3GV45 ]]; then
+  echo "Error: expected the Nemo Alex Developer ID Application identity and team X445P3GV45." >&2
   security find-identity -v -p codesigning "$keychain_path" >&2 || true
   exit 1
 fi
@@ -121,7 +122,7 @@ notary_zip="$work_dir/PicTrim-notarization.zip"
 ditto -c -k --keepParent "$staged_app" "$notary_zip"
 xcrun notarytool submit "$notary_zip" \
   --apple-id "$APPLE_ID" \
-  --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+  --password "$APPLE_APP_PASSWORD" \
   --team-id "$APPLE_TEAM_ID" \
   --wait
 xcrun stapler staple "$staged_app"
@@ -147,7 +148,7 @@ codesign --force \
 codesign --verify --strict --verbose=2 "$dmg_path"
 xcrun notarytool submit "$dmg_path" \
   --apple-id "$APPLE_ID" \
-  --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+  --password "$APPLE_APP_PASSWORD" \
   --team-id "$APPLE_TEAM_ID" \
   --wait
 xcrun stapler staple "$dmg_path"

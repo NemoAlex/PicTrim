@@ -6,7 +6,7 @@ PicTrim 的 GitHub Release 只提供三个面向用户的发布包：
 - `PicTrim-<version>-macOS-x64.dmg`
 - `PicTrim-<version>-Windows-x64.zip`
 
-macOS DMG 使用 Developer ID 证书签名并通过 Apple 公证。Windows 便携压缩包目前尚未签名。
+macOS DMG 使用 Developer ID 证书签名并通过 Apple 公证。Windows 包中的 PicTrim.exe 使用 Certum SimplySign 企业证书签名。已发布的 v0.1.7 及更早版本不受影响。
 
 ## 发布
 
@@ -16,26 +16,32 @@ macOS DMG 使用 Developer ID 证书签名并通过 Apple 公证。Windows 便�
 2. Apple Silicon 执行 `nsh check` 和 `nsh test`，覆盖类型检查、Rust、PDF 样本和界面测试。Intel Mac 和 Windows 执行 `cargo test --locked --lib`，保留各平台的 Rust 和 PDF 样本测试。
 3. 检查最终程序不存在动态 QPDF 依赖；macOS 继续验证完整 Mach-O 动态库闭包。
 4. 签名并公证两个 macOS App 与 DMG。
-5. 只上传两个 macOS DMG 和一个 Windows 便携版 ZIP。
-6. 使用 GitHub 自动生成的 Release Notes。
+5. 将构建产物保留 7 天，等待本地 Windows 签名。此时尚未创建 Release。
 
-也可以在 Actions 页面手动运行 Release 工作流并填写版本号。重新发布已有版本时，工作流会替换三个发布包，并删除该 Release 中不再生成的旧附件。
+在已用 GitHub CLI 登录的 Mac 上执行以下命令，运行编号见 Release 工作流摘要。
+
+```bash
+python3 scripts/windows_sign.py <run-id>
+```
+
+核对标签和提交，在终端输入 SimplySign 邮箱和手机动态码。只有公开签名数据会传给 GitHub。Windows runner 从原始 ZIP 重建 EXE，检查 Authenticode、企业证书指纹和时间戳，保留其他文件。通过后自动创建包含三个附件和自动生成说明的 Release。
+
+需要草稿时加 `--draft`。派发失败时用同一编号加 `--retry` 重发公开签名，草稿需再次加 `--draft`。工作流不会覆盖已有 Release。证书续期时同步更新 `scripts/windows_sign.py` 中的序列号与指纹。
 
 ## 依赖和缓存
 
 Apple Silicon 使用 Homebrew 安装 libvips 并将 libarchive 加入 `PKG_CONFIG_PATH`。Intel Mac 使用 conda-forge 的预编译 libvips 8.19.0。两个平台都会先检查依赖，再编译原生库。打包时移除 Intel 构建环境的临时动态库搜索路径。
 
-发布前如需预热缓存，在 Actions 中手动运行 Release，选择 `main`，填写当前版本并勾选 `cache_only`。三个平台将完成编译、测试和依赖检查，跳过签名、上传和发布。缓存由主分支写入，标签构建按平台读取。
+发布前如需预热缓存，在 Actions 中手动运行 Release，选择 `main`，填写当前版本。三个平台将完成编译、测试和依赖检查，跳过签名、上传和发布。缓存由主分支写入，标签构建按平台读取。
 
 ## macOS 签名配置
 
-仓库需要配置以下 Actions Secrets：
+仅在允许 `v*` 标签的 `macos-release` 环境内配置以下 Actions Secrets。证书须属于 Nemo Alex（X445P3GV45）。
 
-- `MAC_CSC_LINK`
-- `MAC_CSC_KEY_PASSWORD`
+- `APPLE_CERTIFICATE_P12`
+- `APPLE_CERTIFICATE_PASSWORD`
 - `APPLE_ID`
-- `APPLE_APP_SPECIFIC_PASSWORD`
-- `APPLE_TEAM_ID`
+- `APPLE_APP_PASSWORD`
 
 可以在持有 Developer ID Application 证书的 Mac 上运行以下脚本进行配置：
 
