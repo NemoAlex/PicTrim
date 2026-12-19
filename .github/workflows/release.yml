@@ -62,13 +62,13 @@ jobs:
             const expected = process.env.RELEASE_VERSION;
             const nsh = JSON.parse(fs.readFileSync("./nsh.json", "utf8"));
             if (nsh.version !== expected) {
-              throw new Error(\`nsh.json version ${nsh.version} does not match ${expected}\`);
+              throw new Error(`nsh.json version ${nsh.version} does not match ${expected}`);
             }
             const cargo = fs.readFileSync("./Cargo.toml", "utf8");
             const pkgSection = cargo.match(/\[package\][\s\S]*?(?=\n\[|$)/)?.[0] || "";
             const cargoVersion = pkgSection.match(/^\s*version\s*=\s*"([^"]+)"/m)?.[1];
             if (cargoVersion !== expected) {
-              throw new Error(\`Cargo.toml version ${cargoVersion} does not match ${expected}\`);
+              throw new Error(`Cargo.toml version ${cargoVersion} does not match ${expected}`);
             }
           '
         env:
